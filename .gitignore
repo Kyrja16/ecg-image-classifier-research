@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.*
+!.env.example
+*token*
+*secret*
+
+# Local datasets and potentially identifying images
+data/*
+!data/README.md
+!data/manifest_schema.csv
+patient_data/
+private/
+
+# Model binaries are distributed separately after review
+models/*
+!models/README.md
+*.pth
+*.pt
+*.onnx
+*.ckpt
+
+# Generated artifacts
+outputs/
+artifacts/
+build/
+dist/
+*.exe
+*.npy
+*.npz
+*.log
+
+# Local reports may contain filenames or record identifiers
+reports/local/
+

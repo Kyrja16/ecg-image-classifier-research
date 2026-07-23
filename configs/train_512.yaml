@@ -1,0 +1,57 @@
+seed: 42
+image_size: 512
+classes:
+  - SR
+  - NORM
+  - LVH
+  - AFIB
+  - ALS
+  - MISW
+  - TWC
+  - SARRH
+  - NDT
+  - 1AVB
+  - ABQRS
+  - STTC
+  - STACH
+  - STD_
+  - IMI
+  - RBBB
+  - ST
+  - ASMI
+  - SB
+  - APB
+  - LAFB
+  - STDD
+  - PVC
+  - QTIE
+  - STE
+  - IRBBB
+  - ISC_
+  - IVCD
+  - SA
+  - TWO
+  - LFBBB
+  - AQW
+
+data:
+  images_root: data/local/images
+  train_manifest: data/local/splits/train.csv
+  val_manifest: data/local/splits/val.csv
+  texture_dir: data/local/textures
+
+training:
+  epochs: 20
+  batch_size: 8
+  num_workers: 0
+  learning_rate: 0.0003
+  weight_decay: 0.00001
+  patience: 4
+  pretrained: true
+  max_pos_weight: 8.0
+  texture_probability: 0.35
+
+output:
+  directory: outputs/train_512
+  checkpoint_name: best_model.pth
+

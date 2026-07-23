@@ -1,0 +1,4 @@
+filename,labels,group_id,source,group_kind
+example_001.png,"SR,NORM",demo:patient_001,demo,patient
+example_002.png,AFIB,demo:patient_002,demo,patient
+

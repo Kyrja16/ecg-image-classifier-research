@@ -1,0 +1,13 @@
+{
+  "status": "local_filename_inventory",
+  "unique_png_total": 75184,
+  "by_source_filename_pattern": {
+    "ptbxl_numeric": 21836,
+    "chapman_prefixed": 10247,
+    "physionet2020_prefixed": 43101,
+    "other": 0
+  },
+  "by_class_directories_are_duplicates": true,
+  "images_in_repository": false
+}
+

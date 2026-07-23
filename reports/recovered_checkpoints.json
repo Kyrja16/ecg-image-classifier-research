@@ -1,0 +1,28 @@
+{
+  "status": "metadata_read_from_local_trusted_checkpoints_not_recomputed",
+  "clinical_validation": false,
+  "checkpoints": [
+    {
+      "name": "best_model.pth",
+      "internal_macro_f1": 0.5313821662182303,
+      "internal_macro_auroc": 0.9339879508772471,
+      "epoch": 8,
+      "sha256": "B3B29F06B53639CF4F54FC757DCAE1B421125900687276396E2F215974D75A54"
+    },
+    {
+      "name": "best_model_filtered.pth",
+      "internal_macro_f1": 0.5145947185373232,
+      "internal_macro_auroc": 0.9290620051419844,
+      "epoch": 10,
+      "sha256": "937F67EDDAFD744FE13E3E275B6EE59FEADB3C464C34FB612FF33809BE6AB664"
+    },
+    {
+      "name": "best_model_wo_aggr_errors.pth",
+      "internal_macro_f1": 0.5575091205880683,
+      "internal_macro_auroc": 0.9427885257316515,
+      "epoch": 10,
+      "sha256": "C437AE2837B8060CE48909A1C8E27859F11BE0D6155129953B545140F700DB8A"
+    }
+  ]
+}
+

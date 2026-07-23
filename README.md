@@ -1,0 +1,177 @@
+# ECG Image Classifier Research
+
+Research code for multi-label classification of rendered 12-lead ECG images.
+The repository was reconstructed from several local experiments and deliberately
+excludes datasets, patient photographs, credentials, build artifacts and model
+binaries.
+
+> **Research use only.** This software has not been clinically validated and
+> must not be used to diagnose, triage, treat, or reassure a patient. Scores are
+> model outputs, not diagnoses.
+
+## What is included
+
+- reproducible manifest validation and group-aware train/validation/test splits;
+- MobileNetV2 training at a configurable image size, with a 512×512 example;
+- image/photo augmentations without changing the ECG label;
+- checkpoint loading, command-line prediction and fixed-test evaluation;
+- a small desktop research viewer that shows class codes and scores only;
+- documentation of the recovered dataset and the three existing checkpoints.
+
+The old Telegram bot is intentionally excluded. The old GUI's treatment advice
+and several incorrect class descriptions are also excluded.
+
+## Repository layout
+
+```text
+apps/                   desktop research viewer
+configs/                training and inference configuration
+data/                   schema only; no ECG images
+models/                 instructions; weights are not committed
+reports/                non-identifying aggregate audit information
+scripts/                prepare, split, train, evaluate and predict
+src/ecg_image_classifier/
+tests/
+```
+
+## Installation
+
+Python 3.10 or newer is recommended.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev,photo,render]"
+```
+
+For CPU-only PyTorch, follow the current command from the official PyTorch
+installer if the default package is unsuitable for the machine.
+
+## Prepare a leakage-aware manifest
+
+The model expects a CSV with at least:
+
+```text
+filename,labels,group_id,source,group_kind
+```
+
+`labels` is a comma-separated list of codes. `group_id` must identify a patient
+where the source provides patient IDs. Never derive train and validation rows by
+randomly splitting rendered copies of the same source record.
+
+To rebuild provenance for the existing 75,184-image collection:
+
+```powershell
+python scripts/rebuild_legacy_manifest.py `
+  --image-manifest ..\sr_png\all_multilabel_mapped.csv `
+  --ptbxl-metadata "C:\path\to\ptbxl_database.csv" `
+  --output data\local\manifest.csv
+```
+
+Then create source-aware splits:
+
+```powershell
+python scripts/split_manifest.py `
+  --manifest data\local\manifest.csv `
+  --output-dir data\local\splits
+```
+
+The command refuses to call record-only groups “patient-level”. See
+[DATASET.md](DATASET.md) for the remaining provenance gap.
+
+## Train a new 512×512 model
+
+Edit `configs/train_512.yaml`, then run:
+
+```powershell
+python scripts/train.py --config configs/train_512.yaml
+```
+
+Thresholds are selected on the validation set. The test set is not used during
+training or threshold selection.
+
+## Evaluate and compare checkpoints
+
+Copy a trusted checkpoint into `models/` locally. Model files from untrusted
+sources must not be opened because PyTorch checkpoints can contain unsafe
+serialized objects.
+
+```powershell
+python scripts/evaluate.py `
+  --checkpoint models\candidate.pth `
+  --manifest data\local\splits\test.csv `
+  --images-root C:\path\to\images `
+  --trust-checkpoint
+
+python scripts/compare_models.py `
+  --checkpoints models\model_a.pth models\model_b.pth models\model_c.pth `
+  --manifest data\local\splits\test.csv `
+  --images-root C:\path\to\images `
+  --trust-checkpoint
+```
+
+A real-photo test manifest should be evaluated separately from the synthetic
+test manifest. The two results must not be merged into one score.
+
+## Render layouts and inspect photo augmentation
+
+Render one trusted WFDB record in several layouts:
+
+```powershell
+python scripts/render_wfdb.py `
+  --record C:\path\to\record_without_extension `
+  --output data\local\rendered.png `
+  --layout standard-3x4-rhythm `
+  --image-size 512
+```
+
+Generate a preview sheet of random training-time photo effects:
+
+```powershell
+python scripts/augment_preview.py `
+  --image data\local\rendered.png `
+  --output-dir data\local\augmentation-preview `
+  --texture-dir data\local\textures `
+  --count 12 `
+  --image-size 512
+```
+
+Rendered/augmented versions must retain the source record's `group_id` and stay
+in the same data split.
+
+## Predict one image
+
+```powershell
+python scripts/predict.py `
+  --checkpoint models\candidate.pth `
+  --image C:\path\to\ecg.png `
+  --trust-checkpoint
+```
+
+Or launch the desktop research viewer:
+
+```powershell
+python apps\desktop_app.py `
+  --checkpoint models\candidate.pth `
+  --trust-checkpoint
+```
+
+## Current status
+
+The best recovered checkpoint reports internal macro-F1 `0.5575`; this score
+was produced on synthetic/rendered data and is not an independent clinical or
+real-photo validation. See [MODEL_CARD.md](MODEL_CARD.md).
+
+## Before publishing
+
+- choose an explicit code license;
+- revoke the Telegram token found in the old local bot;
+- verify attribution and redistribution terms for every source dataset;
+- keep all named/patient photographs outside Git;
+- publish model weights only with a versioned model card and checksum.
+
+## Кратко по-русски
+
+Это исследовательский проект, а не медицинский диагност. В Git должны попасть
+код, конфигурации и документация. Исходные PNG, фотографии пациентов, EXE,
+логи, токены и локальные пути в репозиторий не входят.

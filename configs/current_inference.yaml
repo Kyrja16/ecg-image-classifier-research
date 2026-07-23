@@ -1,0 +1,6 @@
+checkpoint: models/best_model_wo_aggr_errors.pth
+image_size: 256
+device: auto
+degrid: false
+top_k: 10
+
