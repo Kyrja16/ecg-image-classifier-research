@@ -7,9 +7,12 @@ local file paths or screenshots with identifying information.
 
 ## Checkpoints
 
-PyTorch checkpoints may contain Python pickle data. Load only checkpoints that
-you created or obtained from a trusted, verifiable source. Verify the published
-SHA-256 before loading a released model.
+The published release checkpoint is restricted to tensors and primitive
+metadata, loaded with PyTorch `weights_only=True`, and checked against a pinned
+SHA-256. PyTorch legacy checkpoints may contain executable pickle data. The
+loader refuses to deserialize such files unless the caller explicitly enables
+the legacy trust override. Use that override only for a source and hash you
+have independently verified.
 
 ## Local cleanup note
 

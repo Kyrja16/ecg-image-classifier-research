@@ -18,7 +18,7 @@ screening, or reassurance that an ECG is normal.
   `(0.5, 0.5, 0.5)`
 - Outputs: 32 sigmoid scores with per-class thresholds stored in the checkpoint
 
-## Recovered checkpoints
+## Recovered legacy checkpoints
 
 | Checkpoint | Internal macro-F1 | Internal macro-AUROC | Epoch | SHA-256 |
 |---|---:|---:|---:|---|
@@ -28,6 +28,23 @@ screening, or reassurance that an ECG is normal.
 
 These values were read from checkpoint metadata. They are not independently
 recomputed results.
+
+## Published release checkpoint
+
+The repository publishes `models/best_model_wo_aggr_errors.pth` as a safe
+weights-only checkpoint:
+
+- release SHA-256:
+  `0E3D2314744CA61E44CA45E399F0134639FE343826BC896B69BBF8ED7AC56FE5`;
+- source legacy SHA-256:
+  `C437AE2837B8060CE48909A1C8E27859F11BE0D6155129953B545140F700DB8A`;
+- checkpoint format version: 2;
+- deserialization: PyTorch `weights_only=True`, with no pickle trust override.
+
+The conversion preserved all 314 state tensors, thresholds, class names and
+temperature. A local equivalence check on three heterogeneous images found a
+maximum absolute score difference of `0.0` between the legacy and release
+files. This verifies conversion fidelity, not diagnostic performance.
 
 ## Major limitations
 
@@ -54,12 +71,9 @@ recomputed results.
 
 ## Distribution
 
-Weights are intentionally not committed. If a checkpoint is released, attach
-it to a versioned release together with:
-
-- this model card;
-- the exact training configuration;
-- a checksum;
-- aggregate evaluation output;
-- source dataset versions and licenses.
-
+The reviewed release checkpoint is committed with this model card, a pinned
+checksum, a conversion script, and a separate
+[CC BY 4.0 model notice](models/MODEL_LICENSE.md). The recovered dataset
+families and record counts are documented, but the exact historical version of
+every original download remains uncertain. Do not interpret distribution of
+the checkpoint as clinical validation.

@@ -10,16 +10,16 @@ $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repoRoot = (Resolve-Path (Join-Path $scriptDir "..")).Path
 $modelName = "best_model_wo_aggr_errors.pth"
-$expectedHash = "C437AE2837B8060CE48909A1C8E27859F11BE0D6155129953B545140F700DB8A"
+$expectedHash = "0E3D2314744CA61E44CA45E399F0134639FE343826BC896B69BBF8ED7AC56FE5"
 
 if ([string]::IsNullOrWhiteSpace($ModelPath)) {
-    $parentCandidate = Join-Path (Split-Path -Parent $repoRoot) $modelName
     $localCandidate = Join-Path (Join-Path $repoRoot "models") $modelName
-    if (Test-Path -LiteralPath $parentCandidate -PathType Leaf) {
-        $ModelPath = $parentCandidate
-    }
-    elseif (Test-Path -LiteralPath $localCandidate -PathType Leaf) {
+    $parentCandidate = Join-Path (Split-Path -Parent $repoRoot) $modelName
+    if (Test-Path -LiteralPath $localCandidate -PathType Leaf) {
         $ModelPath = $localCandidate
+    }
+    elseif (Test-Path -LiteralPath $parentCandidate -PathType Leaf) {
+        $ModelPath = $parentCandidate
     }
     else {
         throw "Model not found. Pass -ModelPath C:\path\$modelName"

@@ -27,13 +27,15 @@ data/*
 patient_data/
 private/
 
-# Model binaries are distributed separately after review
+# Model binaries are ignored except for the reviewed public release
 models/*
 !models/README.md
 *.pth
 *.pt
 *.onnx
 *.ckpt
+!models/MODEL_LICENSE.md
+!models/best_model_wo_aggr_errors.pth
 
 # Generated artifacts
 outputs/
@@ -47,4 +49,3 @@ dist/
 
 # Local reports may contain filenames or record identifiers
 reports/local/
-

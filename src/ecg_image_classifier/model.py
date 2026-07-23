@@ -48,6 +48,24 @@ def build_mobilenet_v2(num_classes: int, *, pretrained: bool = False) -> nn.Modu
     return model
 
 
+def _read_checkpoint(path: Path, *, trusted: bool) -> dict:
+    """Read a safe tensor checkpoint, with an explicit legacy-pickle fallback."""
+    try:
+        checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+    except Exception as safe_error:
+        if not trusted:
+            raise ValueError(
+                "Checkpoint is not compatible with safe weights-only loading. "
+                "Use only a verified legacy source and pass trusted=True "
+                "(CLI: --trust-checkpoint) to allow pickle deserialization."
+            ) from safe_error
+        checkpoint = torch.load(path, map_location="cpu", weights_only=False)
+
+    if not isinstance(checkpoint, dict):
+        raise ValueError("Unsupported checkpoint format")
+    return checkpoint
+
+
 def load_checkpoint(
     checkpoint_path: str | Path,
     *,
@@ -56,12 +74,7 @@ def load_checkpoint(
     expected_sha256: str | None = None,
     trusted: bool = False,
 ) -> ModelBundle:
-    """Load a recovered checkpoint after an explicit trust decision.
-
-    The recovered files contain NumPy objects and cannot be read with
-    ``weights_only=True`` in the inspected PyTorch version. Loading with pickle
-    is therefore blocked unless ``trusted=True`` is explicitly supplied.
-    """
+    """Load a safe checkpoint, or a trusted legacy pickle when explicitly allowed."""
     path = Path(checkpoint_path)
     if not path.is_file():
         raise FileNotFoundError(path)
@@ -70,15 +83,10 @@ def load_checkpoint(
         raise ValueError(
             f"Checkpoint SHA-256 mismatch: expected {expected_sha256}, got {checksum}"
         )
-    if not trusted:
-        raise ValueError(
-            "Checkpoint loading is blocked by default. Verify its source/hash "
-            "and pass trusted=True (CLI: --trust-checkpoint)."
-        )
 
     target_device = select_device(device)
-    checkpoint = torch.load(path, map_location="cpu", weights_only=False)
-    if not isinstance(checkpoint, dict) or "model_state_dict" not in checkpoint:
+    checkpoint = _read_checkpoint(path, trusted=trusted)
+    if "model_state_dict" not in checkpoint:
         raise ValueError("Unsupported checkpoint format")
 
     class_names = tuple(checkpoint.get("class_names", DEFAULT_CLASS_NAMES))
@@ -113,4 +121,3 @@ def load_checkpoint(
         device=target_device,
         checkpoint_sha256=checksum,
     )
-

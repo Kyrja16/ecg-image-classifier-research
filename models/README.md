@@ -1,16 +1,27 @@
-# Local model directory
+# Published model
 
-Model binaries are ignored by Git.
-
-For local testing, copy a trusted checkpoint here and verify its SHA-256. The
-recovered best internal checkpoint is expected to have:
+This directory contains the reviewed research checkpoint used by the desktop
+application:
 
 ```text
 Filename: best_model_wo_aggr_errors.pth
-SHA-256:
-C437AE2837B8060CE48909A1C8E27859F11BE0D6155129953B545140F700DB8A
+Size: 9,297,706 bytes
+SHA-256: 0E3D2314744CA61E44CA45E399F0134639FE343826BC896B69BBF8ED7AC56FE5
+Format: safe PyTorch weights-only checkpoint, format version 2
 ```
 
-Do not rename an unverified model to match this filename. Check the file hash.
-The packaged Windows application expects this same `models/` directory beside
-`ECGImageClassifier.exe`; the checkpoint is not embedded in the executable.
+It was exported from the recovered legacy checkpoint with SHA-256
+`C437AE2837B8060CE48909A1C8E27859F11BE0D6155129953B545140F700DB8A`.
+All 314 state tensors, thresholds, class names and temperature were preserved.
+The released file can be opened through PyTorch's `weights_only=True` path and
+does not require the legacy pickle trust override.
+
+Verify it on Windows with:
+
+```powershell
+Get-FileHash -Algorithm SHA256 models\best_model_wo_aggr_errors.pth
+```
+
+Do not rename an unverified model to this filename. The application verifies
+the pinned hash before loading it. See [MODEL_LICENSE.md](MODEL_LICENSE.md) for
+the model-specific license and attribution notice.

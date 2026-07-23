@@ -9,7 +9,7 @@ from .model import ModelBundle, load_checkpoint
 
 DEFAULT_CHECKPOINT_FILENAME = "best_model_wo_aggr_errors.pth"
 DEFAULT_CHECKPOINT_SHA256 = (
-    "C437AE2837B8060CE48909A1C8E27859F11BE0D6155129953B545140F700DB8A"
+    "0E3D2314744CA61E44CA45E399F0134639FE343826BC896B69BBF8ED7AC56FE5"
 )
 
 
@@ -42,5 +42,5 @@ def load_default_checkpoint(
         device=device,
         image_size=image_size,
         expected_sha256=DEFAULT_CHECKPOINT_SHA256,
-        trusted=True,
+        trusted=False,
     )

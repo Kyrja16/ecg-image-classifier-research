@@ -2,8 +2,9 @@
 
 Research code for multi-label classification of rendered 12-lead ECG images.
 The repository was reconstructed from several local experiments and deliberately
-excludes datasets, patient photographs, credentials, build artifacts and model
-binaries.
+excludes datasets, patient photographs, credentials and build artifacts. It
+includes one reviewed, versioned research checkpoint in a safe weights-only
+format.
 
 > **Research use only.** This software has not been clinically validated and
 > must not be used to diagnose, triage, treat, or reassure a patient. Scores are
@@ -17,6 +18,7 @@ binaries.
 - checkpoint loading, command-line prediction and fixed-test evaluation;
 - a PySide6 desktop research viewer with single-image and batch processing;
 - local PDF and CSV exports containing transparent scores, without treatment advice;
+- the reviewed research checkpoint used by the viewer, with a pinned checksum;
 - documentation of the recovered dataset and the three existing checkpoints.
 
 The old Telegram bot is intentionally excluded. The old GUI's treatment advice
@@ -28,7 +30,7 @@ and several incorrect class descriptions are also excluded.
 apps/                   desktop research viewer
 configs/                training and inference configuration
 data/                   schema only; no ECG images
-models/                 instructions; weights are not committed
+models/                 released checkpoint, checksum and model license
 reports/                non-identifying aggregate audit information
 scripts/                prepare, split, train, evaluate and predict
 src/ecg_image_classifier/
@@ -93,16 +95,16 @@ training or threshold selection.
 
 ## Evaluate and compare checkpoints
 
-Copy a trusted checkpoint into `models/` locally. Model files from untrusted
-sources must not be opened because PyTorch checkpoints can contain unsafe
-serialized objects.
+The published checkpoint can be evaluated directly. A custom safe weights-only
+checkpoint can also be used without a trust override. Legacy PyTorch files may
+contain unsafe pickle objects and must not be opened unless their origin and
+hash have been verified.
 
 ```powershell
 python scripts/evaluate.py `
-  --checkpoint models\candidate.pth `
+  --checkpoint models\best_model_wo_aggr_errors.pth `
   --manifest data\local\splits\test.csv `
-  --images-root C:\path\to\images `
-  --trust-checkpoint
+  --images-root C:\path\to\images
 
 python scripts/compare_models.py `
   --checkpoints models\model_a.pth models\model_b.pth models\model_c.pth `
@@ -110,6 +112,9 @@ python scripts/compare_models.py `
   --images-root C:\path\to\images `
   --trust-checkpoint
 ```
+
+Use `--trust-checkpoint` only for verified legacy checkpoints that cannot be
+loaded through PyTorch's safe `weights_only=True` path.
 
 A real-photo test manifest should be evaluated separately from the synthetic
 test manifest. The two results must not be merged into one score.
@@ -144,22 +149,20 @@ in the same data split.
 
 ```powershell
 python scripts/predict.py `
-  --checkpoint models\candidate.pth `
-  --image C:\path\to\ecg.png `
-  --trust-checkpoint
+  --checkpoint models\best_model_wo_aggr_errors.pth `
+  --image C:\path\to\ecg.png
 ```
 
 Or launch the desktop research viewer:
 
 ```powershell
-Copy-Item C:\path\best_model_wo_aggr_errors.pth `
-  models\best_model_wo_aggr_errors.pth
 python apps\desktop_app.py
 ```
 
-The release viewer accepts this specific local checkpoint without
-`--trust-checkpoint` only after its pinned SHA-256 has been verified. A custom
-checkpoint still requires an explicit `--checkpoint` and `--trust-checkpoint`.
+The release viewer verifies the published checkpoint's pinned SHA-256 and loads
+it through the safe weights-only path. A custom safe checkpoint requires an
+explicit `--checkpoint`; a legacy pickle additionally requires
+`--trust-checkpoint`.
 
 The desktop viewer provides:
 
@@ -175,17 +178,17 @@ exports before sharing them.
 
 ## Build the Windows EXE
 
-The model remains outside both Git and the executable. Install the build
-requirements and run:
+The reviewed model is versioned in Git but remains outside the executable.
+Install the build requirements and run:
 
 ```powershell
 python -m pip install -r requirements-build.txt
-.\scripts\build_windows.ps1 `
-  -ModelPath C:\path\best_model_wo_aggr_errors.pth
+.\scripts\build_windows.ps1
 ```
 
-When the known model is in the parent directory of this repository,
-`-ModelPath` may be omitted. The resulting portable folder is:
+The build script accepts only the pinned released model hash. `-ModelPath` can
+be used to point to another copy of that exact file. The resulting portable
+folder is:
 
 ```text
 dist/
@@ -199,7 +202,7 @@ dist/
 
 Keep the entire `ECGImageClassifier` folder together. The application locates
 the model relative to the executable, verifies SHA-256 before deserializing it,
-and then opens normally by double-clicking the EXE. The model and EXE remain
+and then opens normally by double-clicking the EXE. Generated EXE files remain
 ignored by Git.
 
 ## Current status
@@ -208,20 +211,22 @@ The best recovered checkpoint reports internal macro-F1 `0.5575`; this score
 was produced on synthetic/rendered data and is not an independent clinical or
 real-photo validation. See [MODEL_CARD.md](MODEL_CARD.md).
 
-## Before publishing
+## Publication safeguards
 
 - revoke the Telegram token found in the old local bot;
-- verify attribution and redistribution terms for every source dataset;
 - keep all named/patient photographs outside Git;
-- publish model weights only with a versioned model card and checksum.
+- keep legacy pickle checkpoints private unless their provenance is verified.
 
 ## License
 
-The source code is released under the [MIT License](LICENSE). Dataset files and
-model weights are not included and may be governed by separate source licenses.
+The source code is released under the [MIT License](LICENSE). The published
+checkpoint is separately offered under
+[CC BY 4.0](models/MODEL_LICENSE.md), with training-data attribution and
+provenance notes. Dataset files are not included.
 
 ## Кратко по-русски
 
 Это исследовательский проект, а не медицинский диагност. В Git должны попасть
-код, конфигурации и документация. Исходные PNG, фотографии пациентов, EXE,
-логи, токены и локальные пути в репозиторий не входят.
+код, конфигурации, документация и один проверенный безопасный чекпоинт.
+Исходные PNG, фотографии пациентов, EXE, логи, токены и локальные пути в
+репозиторий не входят.
