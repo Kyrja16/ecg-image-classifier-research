@@ -1,4 +1,4 @@
-from scripts.rebuild_legacy_manifest import source_from_filename
+from ecg_image_classifier.legacy import source_from_filename
 
 
 def test_recovered_filename_sources():
@@ -8,4 +8,3 @@ def test_recovered_filename_sources():
         "physionet2020",
         "A0001",
     )
-

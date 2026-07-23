@@ -3,29 +3,13 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 from pathlib import Path
 
 import pandas as pd
 
 from ecg_image_classifier.constants import DEFAULT_CLASS_NAMES
+from ecg_image_classifier.legacy import opaque_group, source_from_filename
 from ecg_image_classifier.labels import normalize_labels
-
-
-def opaque_group(source: str, raw_group: str, salt: str) -> str:
-    digest = hashlib.sha256(f"{salt}|{source}|{raw_group}".encode()).hexdigest()[:20]
-    return f"{source}:{digest}"
-
-
-def source_from_filename(filename: str) -> tuple[str, str]:
-    stem = Path(filename).stem
-    if stem.isdigit():
-        return "ptbxl", stem
-    if stem.startswith("chapman_"):
-        return "chapman", stem.removeprefix("chapman_")
-    if stem.startswith("physionet2020_"):
-        return "physionet2020", stem.removeprefix("physionet2020_")
-    raise ValueError(f"Unrecognized legacy filename: {filename}")
 
 
 def main() -> None:
