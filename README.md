@@ -15,7 +15,8 @@ binaries.
 - MobileNetV2 training at a configurable image size, with a 512×512 example;
 - image/photo augmentations without changing the ECG label;
 - checkpoint loading, command-line prediction and fixed-test evaluation;
-- a small desktop research viewer that shows class codes and scores only;
+- a PySide6 desktop research viewer with single-image and batch processing;
+- local PDF and CSV exports containing transparent scores, without treatment advice;
 - documentation of the recovered dataset and the three existing checkpoints.
 
 The old Telegram bot is intentionally excluded. The old GUI's treatment advice
@@ -41,7 +42,7 @@ Python 3.10 or newer is recommended.
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev,photo,render]"
+python -m pip install -e ".[dev,desktop,photo,render]"
 ```
 
 For CPU-only PyTorch, follow the current command from the official PyTorch
@@ -159,6 +160,18 @@ python apps\desktop_app.py
 The release viewer accepts this specific local checkpoint without
 `--trust-checkpoint` only after its pinned SHA-256 has been verified. A custom
 checkpoint still requires an explicit `--checkpoint` and `--trust-checkpoint`.
+
+The desktop viewer provides:
+
+- a scalable image preview and a table of all model codes, scores and thresholds;
+- sequential batch processing using the same verified model;
+- a local PDF report for one image;
+- a detailed CSV export with one row per image and model class.
+
+The interface deliberately has no patient fields, diagnosis text, urgency
+classification or treatment recommendations. PDF reports may contain the
+selected ECG image, and CSV files contain source filenames. De-identify these
+exports before sharing them.
 
 ## Build the Windows EXE
 

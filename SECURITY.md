@@ -21,3 +21,8 @@ The old archive also contains ECG photographs named with a person's surname and
 date. Those files are outside this repository and must remain private unless a
 documented de-identification and consent process permits release.
 
+## Local exports
+
+The desktop application does not upload files. A PDF export can contain the
+selected ECG image, and a batch CSV contains source filenames. Treat both as
+potentially identifying local data and de-identify them before sharing.
