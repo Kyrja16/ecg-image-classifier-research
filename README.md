@@ -151,10 +151,43 @@ python scripts/predict.py `
 Or launch the desktop research viewer:
 
 ```powershell
-python apps\desktop_app.py `
-  --checkpoint models\candidate.pth `
-  --trust-checkpoint
+Copy-Item C:\path\best_model_wo_aggr_errors.pth `
+  models\best_model_wo_aggr_errors.pth
+python apps\desktop_app.py
 ```
+
+The release viewer accepts this specific local checkpoint without
+`--trust-checkpoint` only after its pinned SHA-256 has been verified. A custom
+checkpoint still requires an explicit `--checkpoint` and `--trust-checkpoint`.
+
+## Build the Windows EXE
+
+The model remains outside both Git and the executable. Install the build
+requirements and run:
+
+```powershell
+python -m pip install -r requirements-build.txt
+.\scripts\build_windows.ps1 `
+  -ModelPath C:\path\best_model_wo_aggr_errors.pth
+```
+
+When the known model is in the parent directory of this repository,
+`-ModelPath` may be omitted. The resulting portable folder is:
+
+```text
+dist/
+  ECGImageClassifier/
+    ECGImageClassifier.exe
+    _internal/
+    models/
+      best_model_wo_aggr_errors.pth
+    MODEL_SHA256.txt
+```
+
+Keep the entire `ECGImageClassifier` folder together. The application locates
+the model relative to the executable, verifies SHA-256 before deserializing it,
+and then opens normally by double-clicking the EXE. The model and EXE remain
+ignored by Git.
 
 ## Current status
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import threading
 import tkinter as tk
 from pathlib import Path
@@ -11,6 +12,11 @@ from tkinter import filedialog, messagebox, ttk
 from PIL import Image, ImageOps, ImageTk
 
 from ecg_image_classifier.constants import RESEARCH_DISCLAIMER
+from ecg_image_classifier.deployment import (
+    DEFAULT_CHECKPOINT_SHA256,
+    default_checkpoint_path,
+    load_default_checkpoint,
+)
 from ecg_image_classifier.inference import predict_image
 from ecg_image_classifier.model import load_checkpoint
 
@@ -142,27 +148,106 @@ class ResearchViewer:
         messagebox.showerror("Error", message)
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--checkpoint", required=True, type=Path)
+    parser.add_argument(
+        "--checkpoint",
+        type=Path,
+        help="override the verified models/best_model_wo_aggr_errors.pth release file",
+    )
     parser.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
     parser.add_argument("--image-size", type=int, default=256)
     parser.add_argument("--expected-sha256")
     parser.add_argument("--trust-checkpoint", action="store_true")
-    args = parser.parse_args()
+    parser.add_argument(
+        "--smoke-test",
+        type=Path,
+        metavar="IMAGE",
+        help="load the model, process one image and exit without opening the GUI",
+    )
+    parser.add_argument(
+        "--smoke-output",
+        type=Path,
+        help="write smoke-test results as JSON",
+    )
+    return parser
 
-    bundle = load_checkpoint(
+
+def load_selected_checkpoint(args):
+    if args.checkpoint is None:
+        if args.expected_sha256 and args.expected_sha256.upper() != DEFAULT_CHECKPOINT_SHA256:
+            raise ValueError(
+                "--expected-sha256 cannot replace the pinned hash of the release model"
+            )
+        return load_default_checkpoint(device=args.device, image_size=args.image_size)
+    return load_checkpoint(
         args.checkpoint,
         device=args.device,
         image_size=args.image_size,
         expected_sha256=args.expected_sha256,
         trusted=args.trust_checkpoint,
     )
+
+
+def run_smoke_test(bundle, image_path: Path, output_path: Path | None) -> int:
+    try:
+        predictions = predict_image(bundle, image_path, top_k=5)
+        result = {
+            "ok": True,
+            "image": str(image_path.resolve()),
+            "checkpoint_sha256": bundle.checkpoint_sha256,
+            "image_size": bundle.image_size,
+            "predictions": [prediction.to_dict() for prediction in predictions],
+            "disclaimer": RESEARCH_DISCLAIMER,
+        }
+        exit_code = 0
+    except Exception as exc:
+        result = {"ok": False, "image": str(image_path), "error": str(exc)}
+        exit_code = 3
+    if output_path is not None:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(
+            json.dumps(result, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+    return exit_code
+
+
+def show_startup_error(message: str) -> None:
+    root = tk.Tk()
+    root.withdraw()
+    messagebox.showerror(
+        "ECG Image Classifier — startup error",
+        f"{message}\n\nExpected model location:\n{default_checkpoint_path()}",
+        parent=root,
+    )
+    root.destroy()
+
+
+def main() -> int:
+    args = build_parser().parse_args()
+    try:
+        bundle = load_selected_checkpoint(args)
+    except Exception as exc:
+        if args.smoke_test is not None:
+            if args.smoke_output is not None:
+                args.smoke_output.parent.mkdir(parents=True, exist_ok=True)
+                args.smoke_output.write_text(
+                    json.dumps({"ok": False, "error": str(exc)}, indent=2),
+                    encoding="utf-8",
+                )
+            return 2
+        show_startup_error(str(exc))
+        return 2
+
+    if args.smoke_test is not None:
+        return run_smoke_test(bundle, args.smoke_test, args.smoke_output)
+
     root = tk.Tk()
     ResearchViewer(root, bundle)
     root.mainloop()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
-
+    raise SystemExit(main())
