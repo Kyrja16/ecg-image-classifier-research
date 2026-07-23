@@ -164,11 +164,15 @@ real-photo validation. See [MODEL_CARD.md](MODEL_CARD.md).
 
 ## Before publishing
 
-- choose an explicit code license;
 - revoke the Telegram token found in the old local bot;
 - verify attribution and redistribution terms for every source dataset;
 - keep all named/patient photographs outside Git;
 - publish model weights only with a versioned model card and checksum.
+
+## License
+
+The source code is released under the [MIT License](LICENSE). Dataset files and
+model weights are not included and may be governed by separate source licenses.
 
 ## Кратко по-русски
 

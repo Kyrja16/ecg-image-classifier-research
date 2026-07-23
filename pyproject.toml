@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Research pipeline for multi-label classification of rendered ECG images"
 readme = "README.md"
 requires-python = ">=3.10"
+license = { file = "LICENSE" }
 dependencies = [
   "numpy>=1.26,<3",
   "pandas>=2.2,<3",
